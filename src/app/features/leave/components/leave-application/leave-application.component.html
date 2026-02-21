@@ -1,0 +1,112 @@
+<div class="leave-application-container">
+  <div class="leave-application-box">
+    <h2>{{ isEditMode ? 'Edit Leave Request' : 'Apply for Leave' }}</h2>
+    <p class="subtitle">Submit your leave request form</p>
+
+    <form [formGroup]="leaveForm" (ngSubmit)="onSubmit()" class="leave-form">
+      <div *ngIf="error" class="alert alert-danger">
+        {{ error }}
+      </div>
+
+      <div *ngIf="success" class="alert alert-success">
+        {{ success }}
+      </div>
+
+      <div class="leave-balance" *ngIf="leaveBalance">
+        <div class="balance-card">
+          <h4>Leave Balance</h4>
+          <div class="balance-info" *ngFor="let type of leaveTypes">
+            <span class="balance-type">{{ type.name }}:</span>
+            <span class="balance-days">{{ leaveBalance[type.id] || 0 }} days</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="leaveType">Leave Type <span class="required">*</span></label>
+        <select
+          id="leaveType"
+          class="form-control"
+          formControlName="leaveType"
+          [class.is-invalid]="submitted && f['leaveType'].errors"
+        >
+          <option value="">Select Leave Type</option>
+          <option *ngFor="let type of leaveTypes" [value]="type.id">
+            {{ type.name }}
+          </option>
+        </select>
+        <div *ngIf="submitted && f['leaveType'].errors" class="invalid-feedback">
+          <div *ngIf="f['leaveType'].errors['required']">Leave Type is required</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group form-group-half">
+          <label for="startDate">Start Date <span class="required">*</span></label>
+          <input
+            type="date"
+            id="startDate"
+            class="form-control"
+            formControlName="startDate"
+            [min]="minDate"
+            [class.is-invalid]="submitted && f['startDate'].errors"
+          />
+          <div *ngIf="submitted && f['startDate'].errors" class="invalid-feedback">
+            <div *ngIf="f['startDate'].errors['required']">Start Date is required</div>
+          </div>
+        </div>
+
+        <div class="form-group form-group-half">
+          <label for="endDate">End Date <span class="required">*</span></label>
+          <input
+            type="date"
+            id="endDate"
+            class="form-control"
+            formControlName="endDate"
+            [min]="minDate"
+            [class.is-invalid]="submitted && f['endDate'].errors"
+          />
+          <div *ngIf="submitted && f['endDate'].errors" class="invalid-feedback">
+            <div *ngIf="f['endDate'].errors['required']">End Date is required</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="reason">Reason for Leave <span class="required">*</span></label>
+        <textarea
+          id="reason"
+          class="form-control"
+          formControlName="reason"
+          rows="4"
+          placeholder="Please provide reason for your leave"
+          [class.is-invalid]="submitted && f['reason'].errors"
+        ></textarea>
+        <div *ngIf="submitted && f['reason'].errors" class="invalid-feedback">
+          <div *ngIf="f['reason'].errors['required']">Reason is required</div>
+          <div *ngIf="f['reason'].errors['minlength']">Reason must be at least 10 characters</div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading"
+        >
+          <span *ngIf="!loading">{{ isEditMode ? 'Update' : 'Submit' }}</span>
+          <span *ngIf="loading" class="spinner-border spinner-border-sm mr-2"></span>
+          <span *ngIf="loading">{{ isEditMode ? 'Updating...' : 'Submitting...' }}</span>
+        </button>
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onReset()"
+          [disabled]="loading"
+        >
+          Reset
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

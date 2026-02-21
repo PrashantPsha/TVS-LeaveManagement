@@ -1,0 +1,76 @@
+<div class="approval-container">
+  <div class="approval-header">
+    <h2>Leave Approvals</h2>
+    <button class="btn btn-secondary" (click)="reload()">Refresh</button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner-border"></div>
+    <p>Loading pending approvals...</p>
+  </div>
+
+  <div *ngIf="!loading && pendingLeaves.length === 0" class="no-data">
+    <p>No pending leave approvals</p>
+  </div>
+
+  <div *ngIf="!loading && pendingLeaves.length > 0" class="approvals-list">
+    <div *ngFor="let leave of filteredLeaves" class="approval-card">
+      <div class="approval-card-header" (click)="selectLeave(leave.id)">
+        <div class="employee-info">
+          <h3>{{ leave.employeeName }}</h3>
+          <p class="leave-type">{{ leave.leaveType }}</p>
+        </div>
+        <div class="leave-dates">
+          <p>{{ leave.startDate | date: 'MMM dd' }} - {{ leave.endDate | date: 'MMM dd, yyyy' }}</p>
+          <p class="days">({{ getDaysCount(leave.startDate, leave.endDate) }} days)</p>
+        </div>
+      </div>
+
+      <div *ngIf="selectedLeaveId === leave.id" class="approval-card-details">
+        <div class="leave-reason">
+          <strong>Reason:</strong>
+          <p>{{ leave.reason }}</p>
+        </div>
+
+        <div class="leave-dates-full">
+          <strong>Application Date:</strong>
+          <p>{{ leave.createdDate | date: 'MMM dd, yyyy HH:mm' }}</p>
+        </div>
+
+        <div class="approval-comments">
+          <label for="comments-{{ leave.id }}">Approval Comments (optional for approval, required for rejection):</label>
+          <textarea
+            [id]="'comments-' + leave.id"
+            [(ngModel)]="approvalComments"
+            placeholder="Add your comments..."
+            rows="3"
+            class="form-control"
+          ></textarea>
+        </div>
+
+        <div class="approval-actions">
+          <button
+            class="btn btn-success"
+            (click)="approveLeave(leave.id)"
+            [disabled]="isProcessing"
+          >
+            <span *ngIf="!isProcessing">Approve</span>
+            <span *ngIf="isProcessing">Processing...</span>
+          </button>
+          <button
+            class="btn btn-danger"
+            (click)="rejectLeave(leave.id)"
+            [disabled]="isProcessing || !approvalComments.trim()"
+          >
+            <span *ngIf="!isProcessing">Reject</span>
+            <span *ngIf="isProcessing">Processing...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

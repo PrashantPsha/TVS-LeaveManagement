@@ -1,0 +1,83 @@
+<div class="my-leaves-container">
+  <div class="leaves-header">
+    <h2>My Leave Requests</h2>
+    <button class="btn btn-primary" (click)="newLeaveRequest()">
+      + New Request
+    </button>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <div class="filter-section">
+    <label for="statusFilter">Filter by Status:</label>
+    <select
+      id="statusFilter"
+      class="form-control"
+      [(ngModel)]="selectedStatus"
+      (change)="onStatusChange()"
+    >
+      <option value="all">All</option>
+      <option value="PENDING">Pending</option>
+      <option value="APPROVED">Approved</option>
+      <option value="REJECTED">Rejected</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+    <button class="btn btn-secondary" (click)="reload()">Refresh</button>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner-border"></div>
+    <p>Loading leave requests...</p>
+  </div>
+
+  <div *ngIf="!loading && filteredLeaves.length === 0" class="no-data">
+    <p>No leave requests found</p>
+  </div>
+
+  <div *ngIf="!loading && filteredLeaves.length > 0" class="leaves-grid">
+    <div *ngFor="let leave of filteredLeaves" class="leave-card">
+      <div class="leave-card-header">
+        <h3>{{ leave.leaveType }}</h3>
+        <span [class]="getStatusBadgeClass(leave.status)" [style.backgroundColor]="statusColors[leave.status]">
+          {{ leave.status }}
+        </span>
+      </div>
+
+      <div class="leave-card-body">
+        <div class="leave-info">
+          <strong>Duration:</strong>
+          <span>
+            {{ leave.startDate | date: 'MMM dd, yyyy' }} - {{ leave.endDate | date: 'MMM dd, yyyy' }}
+            ({{ getDaysCount(leave.startDate, leave.endDate) }} days)
+          </span>
+        </div>
+
+        <div class="leave-info">
+          <strong>Reason:</strong>
+          <span>{{ leave.reason }}</span>
+        </div>
+
+        <div class="leave-info">
+          <strong>Applied on:</strong>
+          <span>{{ leave.createdDate | date: 'MMM dd, yyyy HH:mm' }}</span>
+        </div>
+
+        <div class="leave-info" *ngIf="leave.approvedBy">
+          <strong>Approved by:</strong>
+          <span>{{ leave.approvedBy }} on {{ leave.approvalDate | date: 'MMM dd, yyyy' }}</span>
+        </div>
+      </div>
+
+      <div class="leave-card-footer" *ngIf="leave.status === 'PENDING'">
+        <button class="btn btn-sm btn-warning" (click)="editLeave(leave.id)">
+          Edit
+        </button>
+        <button class="btn btn-sm btn-danger" (click)="deleteLeave(leave.id)">
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

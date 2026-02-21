@@ -1,0 +1,32 @@
+<div class="app-container">
+  <nav class="navbar" *ngIf="isAuthenticated">
+    <div class="navbar-content">
+      <div class="navbar-brand">
+        <h2>LMS</h2>
+        <span>Leave Management System</span>
+      </div>
+
+      <div class="navbar-menu" [class.active]="menuOpen">
+        <a class="nav-link" (click)="navigate('/leave/my-leaves')">My Leaves</a>
+        <a class="nav-link" (click)="navigate('/leave/apply')">Apply Leave</a>
+        <a class="nav-link" *ngIf="isManager()" (click)="navigate('/approval')">Approvals</a>
+        
+        <div class="nav-user">
+          <span class="user-name">{{ currentUser?.fullName }}</span>
+          <span class="user-role">{{ currentUser?.role }}</span>
+          <button class="btn btn-logout" (click)="logout()">Logout</button>
+        </div>
+      </div>
+
+      <button class="menu-toggle" (click)="toggleMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
